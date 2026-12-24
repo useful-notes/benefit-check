@@ -141,8 +141,22 @@
   .result-card{
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
     box-shadow:var(--shadow); padding:20px 18px; margin-bottom:14px;
+    scroll-margin-top:14px;
   }
+  .result-card:focus{outline:none}
   @media (min-width:640px){ .result-card{padding:24px 26px} }
+  @keyframes cardFlash{
+    0%{ box-shadow:0 0 0 0 rgba(14,110,100,0), var(--shadow); border-color:var(--line); }
+    12%, 68%{ box-shadow:0 0 0 3px var(--primary), 0 0 0 8px var(--primary-soft), var(--shadow); border-color:var(--primary); }
+    100%{ box-shadow:0 0 0 0 rgba(14,110,100,0), var(--shadow); border-color:var(--line); }
+  }
+  .result-card.flash{ animation:cardFlash 1.5s ease both; }
+  @media (prefers-reduced-motion: reduce){
+    .result-card.flash{
+      animation:none; border-color:var(--primary);
+      box-shadow:0 0 0 3px var(--primary), 0 0 0 8px var(--primary-soft), var(--shadow);
+    }
+  }
   .rc-top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:4px}
   .rc-title{display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:-.01em}
   .rc-icon{flex:0 0 auto; width:40px; height:40px; border-radius:12px; display:grid; place-items:center}
@@ -205,7 +219,21 @@
   .ics-box{background:var(--primary-soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin:18px 0}
   .ics-box h3{margin:0 0 6px;font-size:17px;font-weight:800}
   .ics-box p{margin:0 0 12px;color:var(--muted);font-size:14px;word-break:keep-all}
-  .ics-box ul{margin:0 0 14px;padding-left:19px;font-size:14px}
+  .ics-box ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;font-size:14px}
+  .ics-box li.ics-item{
+    display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;word-break:keep-all;
+  }
+  .ics-gcal{
+    display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:8px 13px;
+    border-radius:999px;border:1.5px solid var(--line);background:var(--surface);
+    color:var(--primary);font-size:13px;font-weight:800;text-decoration:none;
+  }
+  .ics-gcal:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .ics-gcal:active{transform:scale(.98)}
+  .ics-gcal:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+  .ics-box .ics-note{margin:-6px 0 0;font-size:12px;color:var(--muted)}
   .ics-box .btn{width:100%}
 
   .action-box{
@@ -215,10 +243,38 @@
   @media (min-width:640px){ .action-box{padding:24px 26px} }
   .action-box h3{font-size:19px; font-weight:800; margin:0 0 4px; letter-spacing:-.01em}
   .action-list{list-style:none; margin:12px 0 0; padding:0; display:grid; gap:10px}
-  .action-list li{display:flex; gap:10px; align-items:flex-start; background:var(--primary-soft); border:1px solid var(--line); border-radius:12px; padding:12px 14px; word-break:keep-all}
+  .action-item{
+    background:var(--primary-soft); border:1px solid var(--line); border-radius:12px;
+    transition:border-color .15s ease, box-shadow .15s ease; word-break:keep-all;
+  }
+  .action-item:hover{border-color:var(--primary); box-shadow:0 4px 14px rgba(14,110,100,.14)}
+  .action-row{
+    display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:12px;
+    color:inherit; text-decoration:none; word-break:keep-all;
+  }
+  .action-row:hover .action-main{color:var(--primary)}
+  .action-row:active{transform:scale(.995)}
+  .action-row:focus-visible{outline:3px solid var(--primary); outline-offset:2px}
+  .action-body{display:block; flex:1 1 auto; min-width:0}
   .action-num{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--primary); color:var(--primary-ink); font-size:13.5px; font-weight:800; display:grid; place-items:center; margin-top:1px}
   .action-main{display:block; font-size:15.5px; font-weight:800; line-height:1.45}
   .action-sub{display:block; font-size:13.5px; color:var(--muted); margin-top:3px; font-weight:600}
+  .action-more{
+    display:inline-flex; align-items:center; gap:3px; margin-top:7px;
+    font-size:12.5px; font-weight:800; color:var(--primary);
+  }
+  .action-chev{display:inline-block; font-size:12px; transition:transform .15s ease}
+  .action-item:hover .action-chev,.action-row:focus-visible .action-chev{transform:translateY(2px)}
+  .action-foot{display:flex; justify-content:flex-end; padding:0 10px 10px}
+  .action-shortcut{
+    display:inline-flex; align-items:center; gap:4px;
+    min-height:40px; padding:8px 13px; border-radius:999px;
+    background:var(--surface); border:1.5px solid var(--line);
+    color:var(--primary); font-size:13px; font-weight:800; text-decoration:none;
+  }
+  .action-shortcut:hover{border-color:var(--primary)}
+  .action-shortcut:active{transform:scale(.98)}
+  .action-shortcut:focus-visible{outline:3px solid var(--primary); outline-offset:2px}
   .action-empty{margin:10px 0 0; font-size:15px; font-weight:700; word-break:keep-all}
 
   .rc-sec ul.steps{list-style:none; padding-left:0}
@@ -296,10 +352,11 @@
     <div id="resultCards"></div>
 
     <div class="ics-box">
-      <h3>개인별 마감 캘린더</h3>
-      <p>진단 결과에서 ‘꼭 챙기세요’ 또는 ‘확인해 보세요’로 나온 항목의 2026-12-31 마감 일정만 골라 캘린더 파일로 만들어 드려요. 파일은 브라우저에서 바로 생성됩니다.</p>
+      <h3>마감일 놓치지 않게 캘린더에 넣기</h3>
+      <p>아이폰·갤럭시·맥·윈도우 캘린더에 12/31 마감일(3일 전 알림 포함)을 바로 넣을 수 있어요.</p>
       <ul id="icsList"></ul>
-      <button type="button" class="btn primary" id="icsBtn">개인별 마감 캘린더(.ics) 다운로드</button>
+      <button type="button" class="btn primary" id="icsBtn">내 캘린더에 마감일 넣기</button>
+      <p class="ics-note">애플·삼성·아웃룩 캘린더용 일정 파일(.ics)로 저장돼요.</p>
       <p id="icsMsg" style="margin:10px 0 0" role="status"></p>
     </div>
 
@@ -681,6 +738,13 @@
     return events;
   }
 
+  function googleCalendarUrl(ev){
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(ev.title) +
+      "&dates=20261231/20270101" +
+      "&details=" + encodeURIComponent(ev.desc);
+  }
+
   function escIcs(t){ return t.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
   function foldLine(line){
     // RFC 5545: 75바이트 이하로 접기 (UTF-8 경계 유지)
@@ -727,7 +791,7 @@
     a.href=url; a.download="개인별-마감-캘린더-20261231.ics";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); },1000);
-    msg.textContent="마감 일정 "+events.length+"개를 담은 .ics 파일을 내려받았어요. 캘린더 앱에서 열어 추가해 주세요.";
+    msg.textContent="마감 일정 "+events.length+"개를 담은 일정 파일을 내려받았어요. 파일을 열면 캘린더 앱에 추가할 수 있어요.";
   }
 
   function actionFor(r){
@@ -771,6 +835,37 @@
     };
   }
 
+  var ACTION_SHORTCUTS = {
+    a:{name:"고향사랑e음", url:"https://ilovegohyang.go.kr"},
+    b:{name:"복지로", url:"https://www.bokjiro.go.kr"},
+    c:{name:"모두의카드", url:"https://korea-pass.kr"}
+  };
+
+  var flashTimer = null;
+
+  function goToCard(key){
+    var card = document.getElementById("card-" + key);
+    if (!card) return;
+    var det = card.closest ? card.closest("details") : null;
+    if (det && !det.open) det.open = true;
+
+    card.classList.remove("flash");
+    void card.offsetWidth;
+    card.classList.add("flash");
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function(){ card.classList.remove("flash"); }, 1700);
+
+    try { if (history.replaceState) history.replaceState(null, "", "#card-" + key); } catch(e){}
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("scrollBehavior" in document.documentElement.style){
+      card.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});
+    } else {
+      card.scrollIntoView(true);
+    }
+    if (card.focus) card.focus({preventScroll: true});
+  }
+
   function renderActionBox(results){
     var box = document.getElementById("actionBox");
     box.innerHTML = "";
@@ -795,11 +890,23 @@
     picked.forEach(function(r, i){
       var act = actionFor(r);
       var li = document.createElement("li");
+      li.className = "action-item";
+
+      var row = document.createElement("a");
+      row.className = "action-row";
+      row.href = "#card-" + r.key;
+      row.addEventListener("click", function(e){
+        e.preventDefault();
+        goToCard(r.key);
+      });
+
       var num = document.createElement("span");
       num.className = "action-num";
       num.setAttribute("aria-hidden", "true");
       num.textContent = String(i + 1);
-      var body = document.createElement("div");
+
+      var body = document.createElement("span");
+      body.className = "action-body";
       var main = document.createElement("span");
       main.className = "action-main";
       main.textContent = act.main;
@@ -810,8 +917,35 @@
         sub.textContent = act.sub;
         body.appendChild(sub);
       }
-      li.appendChild(num);
-      li.appendChild(body);
+      var more = document.createElement("span");
+      more.className = "action-more";
+      more.appendChild(document.createTextNode("상세 보기 "));
+      var chev = document.createElement("span");
+      chev.className = "action-chev";
+      chev.setAttribute("aria-hidden", "true");
+      chev.textContent = "↓";
+      more.appendChild(chev);
+      body.appendChild(more);
+
+      row.appendChild(num);
+      row.appendChild(body);
+      li.appendChild(row);
+
+      var sc = ACTION_SHORTCUTS[r.key];
+      if (sc){
+        var foot = document.createElement("div");
+        foot.className = "action-foot";
+        var jump = document.createElement("a");
+        jump.className = "action-shortcut";
+        jump.href = sc.url;
+        jump.target = "_blank";
+        jump.rel = "noopener noreferrer";
+        jump.textContent = sc.name + " ↗";
+        jump.addEventListener("click", function(e){ e.stopPropagation(); });
+        foot.appendChild(jump);
+        li.appendChild(foot);
+      }
+
       ol.appendChild(li);
     });
     box.appendChild(ol);
@@ -841,6 +975,8 @@
     function renderCard(r){
       var card = document.createElement("article");
       card.className = "result-card";
+      card.id = "card-" + r.key;
+      card.tabIndex = -1;
 
       var top = document.createElement("div");
       top.className = "rc-top";
@@ -901,7 +1037,17 @@
     } else {
       evs.forEach(function(ev){
         var li = document.createElement("li");
-        li.textContent = "2026-12-31 · " + ev.title;
+        li.className = "ics-item";
+        var label = document.createElement("span");
+        label.textContent = "2026-12-31 · " + ev.title;
+        li.appendChild(label);
+        var g = document.createElement("a");
+        g.className = "ics-gcal";
+        g.href = googleCalendarUrl(ev);
+        g.target = "_blank";
+        g.rel = "noopener noreferrer";
+        g.textContent = "구글 캘린더에 바로 추가 ↗";
+        li.appendChild(g);
         icsList.appendChild(li);
       });
     }
