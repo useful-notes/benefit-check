@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가가치세 확정신고 예상세액 계산기 (2027년 1월 25일 마감)</title>
+<meta name="description" content="간이과세자·일반과세자의 2027년 1월 부가가치세 확정신고 예상 납부·면제·환급액을 계산합니다. 입력값은 전송·저장되지 않습니다.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--muted:#5b6b7a;--line:#dfe5ea;--accent:#0b5cad;--accent2:#e8f1fa;--warn:#9a5b00;--warnbg:#fff4e0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 14px}
+.badge{display:inline-block;background:var(--accent2);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.conclusion{background:var(--accent);color:#fff;border-radius:14px;padding:18px;font-size:19px;font-weight:700;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}
+select,input[type=number]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:500}.check input{margin-top:4px;width:18px;height:18px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+tr.total td{background:var(--accent2);font-weight:700}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px;margin-top:12px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;margin:6px 6px 0 0}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">2027-01-25(월) 신고·납부 마감 · 입력값 전송·저장 없음</span>
+<h1>부가가치세 확정신고 예상세액 계산기</h1>
+<p class="sub">간이과세자는 2026년 1~12월, 일반과세자는 2026년 7~12월(제2기) 매출·매입을 넣으면 2027년 1월 25일까지 낼 세액(또는 납부면제·환급 예상액)이 나옵니다.</p>
+
+<div class="conclusion" id="conclusion" aria-live="polite"></div>
+
+<div class="card">
+<div class="grid">
+<div>
+<label for="type">과세유형</label>
+<select id="type">
+<option value="simple" selected>간이과세자 (2026년 1~12월)</option>
+<option value="general">일반과세자 (2026년 7~12월, 제2기)</option>
+</select>
+</div>
+<div id="industryWrap">
+<label for="industry">업종 (간이과세자 부가가치율)</label>
+<select id="industry">
+<option value="0.15" selected>소매업·음식점업·재생용 재료수집 및 판매업 — 15%</option>
+<option value="0.20">제조업·농업·임업·어업·소화물 전문 운송업 — 20%</option>
+<option value="0.25">숙박업 — 25%</option>
+<option value="0.30">건설업·운수 및 창고업·정보통신업 — 30%</option>
+<option value="0.40">부동산임대업·전문·과학 및 기술서비스업·금융 및 보험 관련 서비스업 등 — 40%</option>
+<option value="0.30">그 밖의 서비스업 — 30%</option>
+</select>
+<div class="hint">부가가치세법 시행령 제111조 제2항. 업종이 둘 이상이면 업종별로 나눠 계산해 더하세요.</div>
+</div>
+<div>
+<label for="sales" id="salesLabel">매출액 (공급대가, 부가세 포함) (원)</label>
+<input type="number" id="sales" min="0" step="10000" value="80000000">
+<div class="hint" id="salesHint">간이과세자는 부가세가 포함된 공급대가 기준입니다.</div>
+</div>
+<div>
+<label for="cardSales">그중 카드·현금영수증 발행 매출 (부가세 포함) (원)</label>
+<input type="number" id="cardSales" min="0" step="10000" value="60000000">
+<div class="hint">신용카드 등 발행세액공제 1.3%(연 1,000만 원 한도) 계산용입니다.</div>
+</div>
+<div>
+<label for="purchase" id="purchaseLabel">증빙 받은 매입액 (공급대가, 부가세 포함) (원)</label>
+<input type="number" id="purchase" min="0" step="10000" value="30000000">
+<div class="hint" id="purchaseHint">세금계산서·카드전표·지출증빙용 현금영수증을 받은 매입만 넣으세요. 간이는 이 금액의 0.5%가 공제됩니다.</div>
+</div>
+<div id="monthsWrap">
+<label for="months">2026년 중 사업한 개월 수 (중도개업 시)</label>
+<input type="number" id="months" min="1" max="12" step="1" value="12">
+<div class="hint">납부면제 판정 때 12개월로 환산합니다. 1개월 미만 끝수는 1개월로 봅니다(부가가치세법 제69조 제3항).</div>
+</div>
+<div>
+<label for="prepaid" id="prepaidLabel">이미 낸 예정부과세액 (7월) (원)</label>
+<input type="number" id="prepaid" min="0" step="10000" value="0">
+<div class="hint" id="prepaidHint">간이과세자가 7월에 낸 예정부과세액은 확정신고 때 빼줍니다.</div>
+</div>
+</div>
+<label class="check" style="margin-top:16px"><input type="checkbox" id="cardEligible" checked><span>카드·현금영수증 발행세액공제 대상입니다 (주로 소비자에게 공급하는 업종 등) [세부 요건 검증 필요]</span></label>
+<div class="hint">법인사업자와 직전 연도 공급가액 10억 원 초과 개인사업자는 제외되는 등 요건이 있습니다(부가가치세법 제46조). 대상이 아니면 체크를 해제하세요.</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0;font-size:19px">계산 내역</h2>
+<div id="detail"></div>
+<div class="warn" id="notes"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0;font-size:19px">마감일 챙기기 — 2027년 1월 25일(월)</h2>
+<p style="margin:0">신고·납부 기한을 캘린더에 넣어 두세요. 납부가 면제되는 간이과세자도 <strong>신고는 해야 합니다</strong>.</p>
+<button class="btn" id="icsBtn" type="button">내 캘린더에 마감일 넣기 (.ics)</button>
+<a class="btn ghost" id="gcal" target="_blank" rel="noopener">구글 캘린더에 추가</a>
+<p class="hint">공식 확인: <a href="https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&amp;taxMonth=01&amp;taxYear=2027" target="_blank" rel="noopener">국세청 2027년 1월 세무일정</a> · 신고는 국세청 홈택스에서 합니다.</p>
+</div>
+
+<footer>
+근거: 부가가치세법 제46조(신용카드 등 발행세액공제 1.3%, 연 1,000만 원 한도), 제63조(간이과세 납부세액·매입 공제 0.5%), 제69조(연 공급대가 4,800만 원 미만 납부의무 면제), 같은 법 시행령 제111조 제2항(업종별 부가가치율).<br>
+이 계산기는 신고 전 예상용 참고 도구입니다. 의제매입세액공제, 전자세금계산서 발급세액공제, 공통매입세액 안분, 재고매입세액 등은 반영하지 않았으니 실제 신고 세액과 다를 수 있습니다. [검증 필요: 카드 발행세액공제 세부 요건·연 한도의 과세기간별 적용]
+</footer>
+</div>
+
+<script>
+"use strict";
+function calcVat(o){
+  var sales=Math.max(0,o.sales||0), cardSales=Math.min(Math.max(0,o.cardSales||0),sales),
+      purchase=Math.max(0,o.purchase||0), prepaid=Math.max(0,o.prepaid||0);
+  var cardCredit=o.cardEligible?Math.min(cardSales*0.013,10000000):0;
+  if(o.type==="simple"){
+    var months=Math.min(12,Math.max(1,Math.round(o.months||12)));
+    var annualised=sales*12/months;
+    var exempt=annualised<48000000;
+    var gross=sales*o.rate*0.10;
+    var purchaseCredit=purchase*0.005;
+    var net=exempt?0:Math.max(0,gross-purchaseCredit-cardCredit-prepaid);
+    return {type:"simple",exempt:exempt,annualised:annualised,gross:gross,
+      purchaseCredit:purchaseCredit,cardCredit:cardCredit,prepaid:prepaid,net:net,refund:0};
+  }
+  var output=sales*0.10, input=purchase*0.10;
+  var netG=output-input-cardCredit-prepaid;
+  return {type:"general",exempt:false,annualised:null,gross:output,
+    purchaseCredit:input,cardCredit:cardCredit,prepaid:prepaid,
+    net:Math.max(0,netG),refund:Math.max(0,-netG)};
+}
+function won(n){return Math.round(n).toLocaleString("ko-KR")+"원";}
+function num(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
+function render(){
+  var type=document.getElementById("type").value;
+  var simple=type==="simple";
+  document.getElementById("industryWrap").style.display=simple?"":"none";
+  document.getElementById("monthsWrap").style.display=simple?"":"none";
+  document.getElementById("salesLabel").textContent=simple?"2026년 매출액 (공급대가, 부가세 포함) (원)":"2026년 7~12월 매출액 (공급가액, 부가세 별도) (원)";
+  document.getElementById("salesHint").textContent=simple?"간이과세자는 부가세가 포함된 공급대가 기준입니다.":"일반과세자는 부가세를 뺀 공급가액 기준입니다. 부가세 포함 금액이면 1.1로 나눠 넣으세요.";
+  document.getElementById("purchaseLabel").textContent=simple?"증빙 받은 매입액 (공급대가, 부가세 포함) (원)":"매입액 (공급가액, 부가세 별도) (원)";
+  document.getElementById("purchaseHint").textContent=simple?"세금계산서·카드전표·지출증빙용 현금영수증을 받은 매입만 넣으세요. 이 금액의 0.5%가 공제됩니다.":"세금계산서 등을 받은 매입의 공급가액입니다. 이 금액의 10%(매입세액)가 공제됩니다.";
+  document.getElementById("prepaidLabel").textContent=simple?"이미 낸 예정부과세액 (7월) (원)":"이미 낸 예정고지·예정신고 세액 (10월 등) (원)";
+  document.getElementById("prepaidHint").textContent=simple?"간이과세자가 7월에 낸 예정부과세액은 확정신고 때 빼줍니다.":"10월 예정고지나 예정신고로 이미 낸 세액은 확정신고 때 빼줍니다.";
+  var r=calcVat({type:type,rate:parseFloat(document.getElementById("industry").value),
+    sales:num("sales"),cardSales:num("cardSales"),purchase:num("purchase"),
+    months:num("months"),prepaid:num("prepaid"),
+    cardEligible:document.getElementById("cardEligible").checked});
+  var c=document.getElementById("conclusion");
+  if(simple&&r.exempt)c.textContent="결론: 납부의무 면제 예상 — 낼 세액은 0원입니다. 다만 2027년 1월 25일까지 신고는 꼭 해야 합니다.";
+  else if(r.refund>0)c.textContent="결론: 환급 예상액 "+won(r.refund)+" (2027년 1월 25일까지 신고)";
+  else c.textContent="결론: 2027년 1월 25일까지 낼 예상 세액은 "+won(r.net)+"입니다.";
+  var rows="";
+  if(simple){
+    rows+="<tr><td>12개월 환산 공급대가 (납부면제 판정)</td><td>"+won(r.annualised)+(r.exempt?" — 4,800만 원 미만, 면제":" — 4,800만 원 이상")+"</td></tr>";
+    rows+="<tr><td>납부세액 (공급대가 × 부가가치율 × 10%)</td><td>"+won(r.gross)+"</td></tr>";
+    rows+="<tr><td>매입 공제 (증빙 받은 매입 공급대가 × 0.5%)</td><td>-"+won(r.purchaseCredit)+"</td></tr>";
+  }else{
+    rows+="<tr><td>매출세액 (공급가액 × 10%)</td><td>"+won(r.gross)+"</td></tr>";
+    rows+="<tr><td>매입세액 공제 (매입 공급가액 × 10%)</td><td>-"+won(r.purchaseCredit)+"</td></tr>";
+  }
+  rows+="<tr><td>카드·현금영수증 발행세액공제 (1.3%, 연 1,000만 원 한도)</td><td>-"+won(r.cardCredit)+"</td></tr>";
+  rows+="<tr><td>이미 낸 예정 세액</td><td>-"+won(r.prepaid)+"</td></tr>";
+  rows+="<tr class=\"total\"><td>"+(r.refund>0?"환급 예상액":"낼 세액")+"</td><td>"+won(r.refund>0?r.refund:r.net)+"</td></tr>";
+  document.getElementById("detail").innerHTML="<table>"+rows+"</table>";
+  document.getElementById("notes").innerHTML=simple
+    ?"간이과세자는 공제가 납부세액보다 커도 환급되지 않습니다. 연 공급대가(환산) 4,800만 원 미만이면 납부만 면제되고 신고 의무는 남습니다."
+    :"일반과세자는 매입세액이 매출세액보다 크면 환급받을 수 있습니다. 카드 발행세액공제 연 1,000만 원 한도를 제1기에 이미 쓴 경우 그만큼 줄어듭니다. [검증 필요]";
+}
+["type","industry","sales","cardSales","purchase","months","prepaid","cardEligible"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",render);
+  document.getElementById(id).addEventListener("change",render);
+});
+render();
+document.getElementById("gcal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("부가가치세 확정신고·납부 마감")+"&dates=20270125/20270126&details="+encodeURIComponent("2026년 귀속(간이) / 2026년 제2기(일반) 부가가치세 확정신고·납부 마감. 홈택스 신고.");
+document.getElementById("icsBtn").addEventListener("click",function(){
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//useful-notes//vat-calculator//KO","BEGIN:VEVENT",
+    "UID:vat-20270125@useful-notes","DTSTAMP:20261228T000000Z","DTSTART;VALUE=DATE:20270125","DTEND;VALUE=DATE:20270126",
+    "SUMMARY:부가가치세 확정신고·납부 마감","DESCRIPTION:2026년 귀속(간이) / 2026년 제2기(일반) 부가가치세 확정신고·납부 마감. 납부면제 간이과세자도 신고 필요.",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download="vat-deadline-20270125.ics";a.click();URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
