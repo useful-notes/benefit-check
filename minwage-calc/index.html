@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 최저임금 인상 인건비 영향 계산기 (사장님용)</title>
+<meta name="description" content="직원별 시급·근무시간·주휴수당을 입력하면 2027년 최저임금 10,700원 적용 시 사업장 월·연 인건비 증가액을 계산합니다. 시간제·월급제 혼합 가능.">
+<style>
+:root{--ink:#17202a;--muted:#5b6b7a;--line:#d9e2ea;--bg:#f5f8fa;--card:#fff;--accent:#0b6e4f;--accent2:#e7f4ee;--warn:#9a5b00;--warnbg:#fff4dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;line-height:1.3;margin:8px 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fact{background:var(--accent2);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:1.15rem}
+.fact span{color:var(--muted);font-size:.85rem}
+.emp{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.emp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.emp-head b{font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+label{display:block;font-size:.85rem;color:var(--muted)}
+input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff;color:var(--ink)}
+.check{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink);margin-top:10px}
+.check input{width:auto;margin:0}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-size:.95rem}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.danger{color:#b3261e}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.total td{font-weight:800;border-top:2px solid var(--ink)}
+.up{color:#b3261e;font-weight:700}
+.note{color:var(--muted);font-size:.87rem}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:.88rem;margin-top:8px;display:none}
+a{color:var(--accent)}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:7px 3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>2027 최저임금 인상 인건비 영향 계산기</h1>
+<p class="sub">사장님용 · 직원별로 시급과 근무시간을 넣으면, 2027년 최저임금 적용 시 우리 사업장 월·연 인건비가 얼마나 늘어나는지 한 번에 계산해요. 시간제와 월급제를 섞어서 넣을 수 있어요.</p>
+
+<div class="card facts">
+  <div class="fact"><span>2027년 최저임금</span><b>시급 10,700원</b><span>2026년 10,320원 → +380원 (+3.68%)</span></div>
+  <div class="fact"><span>주 40시간 월 환산 (209시간)</span><b>2,236,300원</b><span>주휴수당 포함</span></div>
+  <div class="fact"><span>수습 90% (요건 충족 시)</span><b>시급 9,630원</b><span>아래 요건 참고</span></div>
+</div>
+
+<div class="card">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">직원 입력</h2>
+  <p class="note" style="margin:0">주휴수당은 주 15시간 이상이면 자동으로 켜져요(직접 끌 수도 있어요). 월급제는 현재 월급과 주 근무시간을 넣으면, 2027년 최저 월급에 못 미칠 때 필요한 인상액을 계산해요.</p>
+  <div id="emps"></div>
+  <div class="row">
+    <button type="button" id="addHourly">+ 시간제 직원 추가</button>
+    <button type="button" id="addMonthly">+ 월급제 직원 추가</button>
+  </div>
+  <label class="check"><input type="checkbox" id="applyRate"> 최저임금보다 많이 받는 직원도 같은 인상률(+3.68%)을 적용해 계산</label>
+  <div class="grid" style="max-width:340px">
+    <label>4대보험 사업주 부담분 (선택, %)
+      <input type="number" id="insRate" min="0" max="100" step="0.1" placeholder="예: 10 (비우면 제외)">
+    </label>
+  </div>
+  <p class="note">4대보험 요율은 보험별·사업장별로 다르고 변동 여지가 있어, 이 계산기는 확정 요율을 임의로 넣지 않아요. 우리 사업장 실제 부담률을 아시면 직접 입력해 주세요.</p>
+</div>
+
+<div class="card">
+  <h2 style="margin:0 0 8px;font-size:1.1rem">계산 결과</h2>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>직원</th><th>월 기준시간</th><th>2026년 월 인건비</th><th>2027년 월 인건비</th><th>월 증가액</th></tr></thead>
+    <tbody id="resultBody"></tbody>
+    <tbody id="totalBody"></tbody>
+  </table>
+  </div>
+  <p id="summary" style="font-weight:700"></p>
+  <div class="row"><button type="button" class="primary" id="copyBtn">결과 요약 복사</button></div>
+  <p class="note" id="copyMsg"></p>
+</div>
+
+<div class="card note">
+  <h2 style="margin:0 0 6px;font-size:1rem;color:var(--ink)">계산 기준·주의</h2>
+  <ul style="margin:0;padding-left:18px">
+    <li>2027년 최저임금 시급 10,700원(고용노동부 고시 제2026-60호, 2027-01-01~12-31 적용), 2026년 10,320원. 주 40시간·월 209시간 기준 월 환산액 2,236,300원(주휴 포함).</li>
+    <li>월 기준시간 = (주 근무시간 + 주휴시간) × 4.345주를 반올림한 값이에요. 주휴시간 = (주 근무시간 ÷ 40) × 8시간(최대 8시간), 주 15시간 이상·소정근로일 개근 시 발생해요(근로기준법 제55조).</li>
+    <li>수습 90%(9,630원)는 ① 1년 이상 기간을 정한 근로계약 ② 수습 시작일부터 3개월 이내 ③ 단순노무직이 아닐 것, 세 요건을 모두 충족할 때만 적용할 수 있어요.</li>
+    <li>연장·야간·휴일근로 가산수당, 상여금, 식대 등 임금 항목 구성에 따라 실제 최저임금 산입·미달 여부는 달라질 수 있어요. 이 계산기는 참고용이며, 실제 급여 산정은 근로계약서·급여명세서와 노무 상담으로 확인해 주세요.</li>
+    <li>입력값은 이 브라우저 안에서만 계산되고, 어디에도 전송·저장되지 않아요.</li>
+    <li>공식 출처: <a href="https://www.minimumwage.go.kr/index.jsp" target="_blank" rel="noopener">최저임금위원회</a> · <a href="https://labor.moel.go.kr" target="_blank" rel="noopener">고용노동부 노동포털</a> · 상담 1350</li>
+  </ul>
+</div>
+</div>
+
+<script>
+/*CALC-START*/
+var WAGE_2026 = 10320, WAGE_2027 = 10700, WEEKS_PER_MONTH = 4.345;
+function weeklyHolidayHours(weeklyHours, holidayOn){
+  if(!holidayOn) return 0;
+  return Math.min(Math.max(weeklyHours,0),40)/40*8;
+}
+function monthlyStdHours(weeklyHours, holidayOn){
+  return Math.round((Math.max(weeklyHours,0)+weeklyHolidayHours(weeklyHours,holidayOn))*WEEKS_PER_MONTH);
+}
+function floorWage(year, probation){
+  var base = year===2027 ? WAGE_2027 : WAGE_2026;
+  return probation ? Math.round(base*0.9) : base;
+}
+// emp: {type:'hourly'|'monthly', weeklyHours, hourlyWage, monthlyPay, holidayOn, probation}
+// opts: {applyRate:boolean}
+function calcEmployee(emp, opts){
+  opts = opts || {};
+  var hours = monthlyStdHours(emp.weeklyHours, emp.holidayOn);
+  var floor27 = floorWage(2027, emp.probation);
+  var pay2026, pay2027, wage2027 = null, impliedHourly = null;
+  if(emp.type === 'monthly'){
+    pay2026 = Math.max(emp.monthlyPay||0, 0);
+    impliedHourly = hours>0 ? Math.floor(pay2026/hours) : 0;
+    var required = floor27*hours;
+    pay2027 = Math.max(pay2026, required);
+    if(opts.applyRate) pay2027 = Math.max(pay2027, Math.round(pay2026*WAGE_2027/WAGE_2026));
+  } else {
+    var wage = Math.max(emp.hourlyWage||0, 0);
+    pay2026 = Math.round(wage*hours);
+    wage2027 = Math.max(wage, floor27);
+    if(opts.applyRate) wage2027 = Math.max(wage2027, Math.round(wage*WAGE_2027/WAGE_2026));
+    pay2027 = Math.round(wage2027*hours);
+  }
+  return {hours:hours, pay2026:pay2026, pay2027:pay2027, diff:pay2027-pay2026,
+          wage2027:wage2027, impliedHourly:impliedHourly, floor2027:floor27};
+}
+function calcTotals(results, insRatePct){
+  var m26=0,m27=0;
+  results.forEach(function(r){m26+=r.pay2026;m27+=r.pay2027;});
+  var rate = Math.max(insRatePct||0,0)/100;
+  var ins26 = Math.round(m26*rate), ins27 = Math.round(m27*rate);
+  return {monthly2026:m26, monthly2027:m27, monthlyDiff:m27-m26, yearlyDiff:(m27-m26)*12,
+          ins2026:ins26, ins2027:ins27,
+          totalMonthly2026:m26+ins26, totalMonthly2027:m27+ins27,
+          totalMonthlyDiff:(m27+ins27)-(m26+ins26), totalYearlyDiff:((m27+ins27)-(m26+ins26))*12};
+}
+/*CALC-END*/
+
+var empsEl = document.getElementById('emps');
+var seq = 0;
+function fmt(n){return n.toLocaleString('ko-KR')+'원';}
+function addEmployee(type, preset){
+  preset = preset || {};
+  seq++;
+  var div = document.createElement('div');
+  div.className = 'emp'; div.dataset.type = type;
+  var isMonthly = type==='monthly';
+  div.innerHTML =
+    '<div class="emp-head"><b>'+(isMonthly?'월급제':'시간제')+' 직원</b>'+
+    '<button type="button" class="danger remove">삭제</button></div>'+
+    '<div class="grid">'+
+      '<label>이름/구분 (선택)<input type="text" class="name" placeholder="예: 주방 알바" value="'+(preset.name||'')+'"></label>'+
+      '<label>주 근무시간 (시간)<input type="number" class="weekly" min="0" max="80" step="0.5" value="'+(preset.weeklyHours!=null?preset.weeklyHours:40)+'"></label>'+
+      (isMonthly
+        ? '<label>현재 월급 (원)<input type="number" class="monthlyPay" min="0" step="1000" value="'+(preset.monthlyPay!=null?preset.monthlyPay:2156880)+'"></label>'
+        : '<label>현재 시급 (원)<input type="number" class="hourlyWage" min="0" step="10" value="'+(preset.hourlyWage!=null?preset.hourlyWage:10320)+'"></label>')+
+    '</div>'+
+    '<label class="check"><input type="checkbox" class="holiday"> 주휴수당 포함 (주 15시간 이상 자동)</label>'+
+    '<label class="check"><input type="checkbox" class="probation"> 수습 90% 적용 (요건 충족 시에만)</label>'+
+    '<div class="warn"></div>';
+  empsEl.appendChild(div);
+  var weekly = div.querySelector('.weekly'), holiday = div.querySelector('.holiday');
+  holiday.checked = parseFloat(weekly.value) >= 15;
+  holiday.dataset.manual = '';
+  weekly.addEventListener('input', function(){
+    if(!holiday.dataset.manual) holiday.checked = parseFloat(weekly.value||0) >= 15;
+    render();
+  });
+  holiday.addEventListener('change', function(){ holiday.dataset.manual = '1'; render(); });
+  div.querySelector('.remove').addEventListener('click', function(){ div.remove(); render(); });
+  div.querySelectorAll('input').forEach(function(el){
+    if(el!==weekly && el!==holiday) el.addEventListener('input', render);
+    if(el.classList.contains('probation')) el.addEventListener('change', render);
+  });
+  render();
+}
+function readEmployees(){
+  var list = [];
+  empsEl.querySelectorAll('.emp').forEach(function(div, i){
+    var type = div.dataset.type;
+    var emp = {
+      type: type,
+      name: div.querySelector('.name').value.trim() || ((type==='monthly'?'월급제':'시간제')+' 직원 '+(i+1)),
+      weeklyHours: parseFloat(div.querySelector('.weekly').value)||0,
+      holidayOn: div.querySelector('.holiday').checked,
+      probation: div.querySelector('.probation').checked,
+      hourlyWage: type==='hourly' ? (parseFloat(div.querySelector('.hourlyWage').value)||0) : 0,
+      monthlyPay: type==='monthly' ? (parseFloat(div.querySelector('.monthlyPay').value)||0) : 0
+    };
+    var warn = div.querySelector('.warn');
+    var msgs = [];
+    if(emp.weeklyHours>=15 && !emp.holidayOn) msgs.push('주 15시간 이상인데 주휴수당이 꺼져 있어요. 개근 시 주휴수당 지급 의무가 있을 수 있어요.');
+    if(emp.weeklyHours<15 && emp.holidayOn) msgs.push('주 15시간 미만은 원칙적으로 주휴수당이 발생하지 않아요. 계약 조건을 확인해 주세요.');
+    if(type==='hourly' && emp.hourlyWage>0 && emp.hourlyWage<floorWage(2026,emp.probation)) msgs.push('현재 시급이 2026년 최저임금('+fmt(floorWage(2026,emp.probation))+')보다 낮아요.');
+    warn.textContent = msgs.join(' ');
+    warn.style.display = msgs.length ? 'block' : 'none';
+    list.push(emp);
+  });
+  return list;
+}
+var lastSummary = '';
+function render(){
+  var emps = readEmployees();
+  var opts = {applyRate: document.getElementById('applyRate').checked};
+  var insRate = parseFloat(document.getElementById('insRate').value)||0;
+  var results = emps.map(function(e){ return calcEmployee(e, opts); });
+  var body = document.getElementById('resultBody');
+  body.innerHTML = results.map(function(r,i){
+    var extra = emps[i].type==='hourly'
+      ? '<div class="note">2027년 적용 시급 '+fmt(r.wage2027)+'</div>'
+      : '<div class="note">현재 월급 ÷ '+r.hours+'시간 = 시급 약 '+fmt(r.impliedHourly)+'</div>';
+    return '<tr><td>'+emps[i].name.replace(/</g,'&lt;')+extra+'</td><td>'+r.hours+'시간</td><td>'+fmt(r.pay2026)+'</td><td>'+fmt(r.pay2027)+'</td><td class="'+(r.diff>0?'up':'')+'">'+(r.diff>0?'+':'')+fmt(r.diff)+'</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="note">직원을 추가해 주세요.</td></tr>';
+  var t = calcTotals(results, insRate);
+  var rows = '<tr class="total"><td>사업장 합계 (인건비)</td><td></td><td>'+fmt(t.monthly2026)+'</td><td>'+fmt(t.monthly2027)+'</td><td class="'+(t.monthlyDiff>0?'up':'')+'">'+(t.monthlyDiff>0?'+':'')+fmt(t.monthlyDiff)+'</td></tr>';
+  if(insRate>0){
+    rows += '<tr><td>4대보험 사업주 부담분 ('+insRate+'% 입력값)</td><td></td><td>'+fmt(t.ins2026)+'</td><td>'+fmt(t.ins2027)+'</td><td>'+(t.ins2027-t.ins2026>0?'+':'')+fmt(t.ins2027-t.ins2026)+'</td></tr>'+
+            '<tr class="total"><td>보험 포함 합계</td><td></td><td>'+fmt(t.totalMonthly2026)+'</td><td>'+fmt(t.totalMonthly2027)+'</td><td class="'+(t.totalMonthlyDiff>0?'up':'')+'">'+(t.totalMonthlyDiff>0?'+':'')+fmt(t.totalMonthlyDiff)+'</td></tr>';
+  }
+  document.getElementById('totalBody').innerHTML = rows;
+  var finalMonthlyDiff = insRate>0 ? t.totalMonthlyDiff : t.monthlyDiff;
+  var finalYearlyDiff = insRate>0 ? t.totalYearlyDiff : t.yearlyDiff;
+  document.getElementById('summary').textContent = emps.length
+    ? '2027년 최저임금 적용 시 월 인건비가 '+fmt(finalMonthlyDiff)+' 늘고, 연 기준 '+fmt(finalYearlyDiff)+' 늘어나요.'+(insRate>0?' (4대보험 입력값 포함)':'')
+    : '';
+  lastSummary = '[2027 최저임금 인건비 영향 계산]\n' +
+    emps.map(function(e,i){return '- '+e.name+': 2026년 월 '+fmt(results[i].pay2026)+' → 2027년 월 '+fmt(results[i].pay2027)+' ('+(results[i].diff>0?'+':'')+fmt(results[i].diff)+')';}).join('\n') +
+    '\n사업장 합계: 월 '+fmt(insRate>0?t.totalMonthly2026:t.monthly2026)+' → '+fmt(insRate>0?t.totalMonthly2027:t.monthly2027)+
+    ' (월 +'+fmt(finalMonthlyDiff)+', 연 +'+fmt(finalYearlyDiff)+')'+(insRate>0?' · 4대보험 '+insRate+'% 포함':'');
+}
+document.getElementById('addHourly').addEventListener('click', function(){ addEmployee('hourly'); });
+document.getElementById('addMonthly').addEventListener('click', function(){ addEmployee('monthly'); });
+document.getElementById('applyRate').addEventListener('change', render);
+document.getElementById('insRate').addEventListener('input', render);
+document.getElementById('copyBtn').addEventListener('click', function(){
+  var msg = document.getElementById('copyMsg');
+  function done(){ msg.textContent = '복사했어요.'; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastSummary).then(done, function(){ msg.textContent = lastSummary; });
+  } else { msg.textContent = lastSummary; }
+});
+addEmployee('hourly', {name:'시간제 직원 1', weeklyHours:40, hourlyWage:10320});
+addEmployee('hourly', {name:'시간제 직원 2', weeklyHours:20, hourlyWage:10320});
+render();
+</script>
+</body>
+</html>
