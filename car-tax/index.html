@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027년 자동차세 연납 할인 계산기</title>
+<meta name="description" content="배기량·차령·등록지로 2027년 자동차세 연세액과 1월·3월·6월·9월 연납 할인액을 비교합니다. 입력값은 전송·저장되지 않습니다.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--muted:#5b6b7a;--line:#dfe5ea;--accent:#0b6e4f;--accent2:#e7f4ee;--warn:#9a5b00;--warnbg:#fff4e0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 14px}
+.badge{display:inline-block;background:var(--accent2);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.conclusion{background:var(--accent);color:#fff;border-radius:14px;padding:18px;font-size:19px;font-weight:700;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}
+select,input[type=number]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+tr.best td{background:var(--accent2);font-weight:700}
+tr.dim td{color:var(--muted)}
+.big{font-size:22px;font-weight:800;color:var(--accent)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px;margin-top:12px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;margin:6px 6px 0 0}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">2027년 연납 기준 · 입력값 전송·저장 없음</span>
+<h1>2027년 자동차세 연납 할인 계산기</h1>
+<p class="sub">1월에 한꺼번에 내면 “5% 할인”이 아니라 연세액의 약 4.58%가 깎입니다. 내 차 기준으로 1월·3월·6월·9월 중 언제 내면 얼마를 아끼는지 한 화면에서 비교하세요.</p>
+
+<div class="conclusion" id="conclusion" aria-live="polite"></div>
+
+<div class="card">
+<div class="grid">
+<div>
+<label for="kind">차량 종류</label>
+<select id="kind">
+<option value="ice">내연기관 승용차 (배기량 기준)</option>
+<option value="ev">전기·수소 승용차 (정액)</option>
+</select>
+</div>
+<div id="ccWrap">
+<label for="cc">배기량 (cc)</label>
+<input type="number" id="cc" value="1998" min="1" max="10000" step="1" inputmode="numeric">
+<div class="hint">자동차등록증의 배기량을 넣으세요. 경차는 보통 998cc 안팎입니다.</div>
+</div>
+<div>
+<label for="regYear">최초 등록연도</label>
+<input type="number" id="regYear" value="2027" min="1990" max="2027" step="1" inputmode="numeric">
+<div class="hint">차령 3년차부터 매년 5%씩, 최대 50%까지 본세가 경감됩니다(전기·수소차 제외).</div>
+</div>
+<div>
+<label for="region">차량 등록지</label>
+<select id="region">
+<option value="other">서울 외 지역 (위택스)</option>
+<option value="seoul">서울 (이택스)</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">예상 연세액</h2>
+<div id="annual"></div>
+<div class="warn" id="annualWarn" style="display:none"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">시기별 연납하면 얼마를 아끼나</h2>
+<table>
+<thead><tr><th>신청·납부 시기</th><th>공제 계산</th><th>아끼는 돈*</th><th>그해 총 납부액*</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p class="hint">* 지방교육세(본세의 30%)까지 포함한 금액입니다. 공제는 자동차세 본세에 적용되고 지방교육세도 같은 비율로 줄어듭니다. 원 단위 반올림 표시라 실제 고지서와 몇 원 차이가 날 수 있습니다.</p>
+<div id="payLink"></div>
+<p>
+<button class="btn ghost" id="icsBtn" type="button">마감일(2027-02-01) .ics 받기</button>
+<a class="btn ghost" id="gcal" target="_blank" rel="noopener">구글 캘린더에 추가</a>
+</p>
+<div class="warn">
+<b>꼭 확인할 것</b>
+<ul style="margin:6px 0 0;padding-left:18px">
+<li>2027년 1월 연납 신청 기간은 1월 16일~31일이고, 31일이 일요일이라 마감은 2월 1일(월)입니다. 지자체·행정안전부 최종 공고에서 한 번 더 확인하세요.</li>
+<li>서울 등록 차량은 위택스가 아니라 이택스(etax.seoul.go.kr)·STAX에서 냅니다.</li>
+<li>정기분 자동이체가 걸려 있어도 연납분은 직접 신청·납부해야 합니다.</li>
+<li>연납 신청 후 기한까지 안 내면 가산세 없이 자동 취소되고 6월·12월 정기분으로 부과됩니다.</li>
+<li>차령은 등록 월(차령기산일)에 따라 기분별로 달라질 수 있어, 이 계산기는 등록연도 기준 추정치입니다. 장애인·다자녀 등 감면은 반영하지 않았습니다.</li>
+</ul>
+</div>
+</div>
+
+<footer>
+<p>계산 기준: 지방세법 제127조(비영업용 승용 cc당 1,000cc 이하 80원 / 1,600cc 이하 140원 / 초과 200원, 전기·수소차 연 10만 원, 차령 3년차부터 연 5%·최대 50% 경감), 제128조 제3항·시행령 제125조 제6항(연납 공제 이자율 100분의 5 — 1월 연세액×334/365×5%, 3월 연세액×275/365×5%, 6월 제2기분×5%, 9월 제2기분×92/184×5%), 제151조(지방교육세 본세의 30%). 2027년 최종 공고 후 공제율 재확인 필요.</p>
+<p>공식 사이트: <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://etax.seoul.go.kr/" target="_blank" rel="noopener">서울 이택스</a> · 함께 보기: <a href="https://useful-notes.github.io/benefit-check/" target="_blank" rel="noopener">지원금·절약 자가진단기</a></p>
+<p>이 페이지는 참고용 추정치이며 실제 세액은 관할 시·군·구청 고지서가 기준입니다. 입력값은 브라우저 안에서만 계산되고 전송·저장되지 않습니다.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function won(n){return Math.round(n).toLocaleString("ko-KR")+"원"}
+function calc(kind,cc,regYear){
+  var age=Math.max(1,2027-regYear+1);
+  var reduction=0,base;
+  if(kind==="ev"){base=100000;}
+  else{
+    var rate=cc<=1000?80:(cc<=1600?140:200);
+    reduction=age<3?0:Math.min(50,(age-2)*5);
+    base=cc*rate*(1-reduction/100);
+  }
+  var edu=base*0.3,total=base+edu;
+  // 공제는 본세 기준, 지방교육세도 같은 비율로 감소 → 절감액 = 본세공제 × 1.3
+  var periods=[
+    {label:"1월 16일~2월 1일",formula:"연세액 × 334/365 × 5% (약 4.58%)",disc:base*334/365*0.05},
+    {label:"3월 16일~31일",formula:"연세액 × 275/365 × 5% (약 3.77%)",disc:base*275/365*0.05},
+    {label:"6월 16일~30일",formula:"제2기분 × 5% (연세액의 약 2.5%)",disc:(base/2)*0.05},
+    {label:"9월 16일~30일",formula:"제2기분 × 92/184 × 5% (연세액의 약 1.25%)",disc:(base/2)*(92/184)*0.05}
+  ];
+  periods.forEach(function(p){p.save=p.disc*1.3;p.pay=total-p.save;});
+  return {age:age,reduction:reduction,base:base,edu:edu,total:total,periods:periods};
+}
+function render(){
+  var kind=$("kind").value;
+  $("ccWrap").style.display=kind==="ev"?"none":"";
+  var cc=Math.max(1,parseInt($("cc").value,10)||0);
+  var regYear=Math.min(2027,Math.max(1990,parseInt($("regYear").value,10)||2027));
+  var r=calc(kind,cc,regYear);
+  var jan=r.periods[0];
+  $("conclusion").textContent="1월에 연납하면 "+won(jan.save)+" 아낍니다 — 그해 총 "+won(jan.pay)+" (정기분 "+won(r.total)+")";
+  var desc=kind==="ev"
+    ?"전기·수소차 정액 본세 "+won(r.base)+" + 지방교육세 "+won(r.edu)
+    :cc.toLocaleString("ko-KR")+"cc · 차령 "+r.age+"년차(경감 "+r.reduction+"%) 본세 "+won(r.base)+" + 지방교육세 "+won(r.edu);
+  $("annual").innerHTML="<div class=\"big\">연 "+won(r.total)+"</div><div class=\"hint\">"+desc+"</div>";
+  var small=r.base<=100000;
+  var w=$("annualWarn");
+  if(small){
+    w.style.display="";
+    w.textContent="본세 연세액이 10만 원 이하인 차는 6월에 1년치를 한꺼번에 고지받을 수 있고(제2기분 5% 공제 자동 적용), 연납 신청은 1월·3월만 가능합니다. 아래 6월·9월 줄은 참고용입니다.";
+  }else{w.style.display="none";}
+  $("rows").innerHTML=r.periods.map(function(p,i){
+    var dim=small&&i>=2;
+    return "<tr class=\""+(i===0?"best":(dim?"dim":""))+"\"><td>"+p.label+(dim?" (참고)":"")+"</td><td style=\"text-align:left\">"+p.formula+"</td><td>"+won(p.save)+"</td><td>"+won(p.pay)+"</td></tr>";
+  }).join("");
+  var seoul=$("region").value==="seoul";
+  $("payLink").innerHTML="<a class=\"btn\" target=\"_blank\" rel=\"noopener\" href=\""+(seoul?"https://etax.seoul.go.kr/":"https://www.wetax.go.kr/")+"\">"+(seoul?"서울 이택스에서 신청·납부":"위택스에서 신청·납부")+"</a>"
+    +"<div class=\"hint\">"+(seoul?"서울 등록 차량은 위택스로 낼 수 없습니다.":"서울 등록 차량이면 위 등록지를 서울로 바꿔 이택스 링크를 쓰세요.")+"</div>";
+  var text=encodeURIComponent("2027년 자동차세 연납 마감");
+  var details=encodeURIComponent("1월 연납 신청·납부 마감(2월 1일). 예상 절감액 "+won(jan.save)+". 서울은 이택스, 그 외 지역은 위택스에서 신청.");
+  $("gcal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+text+"&dates=20270201T000000/20270201T235900&details="+details;
+}
+["kind","cc","regYear","region"].forEach(function(id){
+  $(id).addEventListener("input",render);$(id).addEventListener("change",render);
+});
+$("icsBtn").addEventListener("click",function(){
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//useful-notes//car-tax//KO","BEGIN:VEVENT",
+    "UID:car-tax-2027-annual@useful-notes","DTSTAMP:20261225T000000Z",
+    "DTSTART;VALUE=DATE:20270201","DTEND;VALUE=DATE:20270202",
+    "SUMMARY:2027년 자동차세 연납 마감","DESCRIPTION:1월 연납 신청·납부 마감일. 서울은 이택스(etax.seoul.go.kr), 그 외 지역은 위택스(wetax.go.kr)에서 신청.",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download="car-tax-2027.ics";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script>
+</body>
+</html>
