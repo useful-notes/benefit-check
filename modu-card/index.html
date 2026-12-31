@@ -28,7 +28,7 @@ a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
 </head>
 <body>
 <div class="wrap">
-<span class="badge">기준일 2026-12-24 · 입력값 전송·저장 없음</span>
+<span class="badge">2027년 1월 개편 반영(2026-12-31) · 입력값 전송·저장 없음</span>
 <h1>모두의카드(K-패스) 손익 시뮬레이터</h1>
 <p class="sub">한 달 교통비를 넣으면 기본형(정률)·일반형·플러스형 중 가장 많이 돌려받는 방식이 자동으로 골라집니다. 출퇴근 시간을 시차시간으로 옮기면 얼마가 더 늘어나는지도 함께 보여줍니다.</p>
 
@@ -50,7 +50,7 @@ a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
 <label for="type">이용자 유형</label>
 <select id="type">
 <option value="general">일반 (만 35~64세)</option>
-<option value="youth13">청소년 (만 13~18세, 2026-12-01부터)</option>
+<option value="youth13">청소년 (만 13~18세 · 2027년 30%)</option>
 <option value="young" selected>청년·2자녀·어르신</option>
 <option value="three">3자녀 이상</option>
 <option value="low">저소득 (기초생활수급자·차상위)</option>
@@ -74,12 +74,12 @@ a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
 <div>
 <label for="share">시차시간 탑승 비중: <span id="shareVal">0%</span></label>
 <input type="range" id="share" min="0" max="100" step="5" value="0">
-<div class="hint">전체 이용액 중 시차시간(5:30~6:30, 9~10시, 16~17시, 19~20시, 승차 기준)에 탄 금액의 비중입니다.</div>
+<div class="hint">전체 이용액 중 시차시간(4~7시, 9~10시, 16~17시, 19~20시, 승차 기준)에 탄 금액의 비중입니다.</div>
 </div>
 </div>
 <label class="check"><input type="checkbox" id="firstMonth"> 가입 첫 달입니다 (15회 미만이어도 환급)</label>
 <label class="check"><input type="checkbox" id="seoul"> 서울시에 삽니다 (기후동행패스 안내 보기)</label>
-<label class="check"><input type="checkbox" id="offpeak" checked> 시차시간 인센티브(+30%p) 적용 — 2026년 12월 이용분까지 연장 확정, 2027년 적용 여부는 [검증 필요]</label>
+<label class="check"><input type="checkbox" id="offpeak" checked> 시차시간 인센티브(+30%p) 적용 — 2027년 1월 1일부터 아침 4~7시로 확대(하루 6시간)</label>
 </div>
 
 <div class="card">
@@ -98,10 +98,11 @@ a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
 <div class="card">
 <h2 style="margin-top:0">계산 기준</h2>
 <ul>
-<li>기본형(정률) 환급률: 일반·청소년 20%, 청년·2자녀·어르신 30%, 3자녀 이상 50%, 저소득 53.3%.</li>
-<li>일반형·플러스형(정액): 기준금액을 넘는 금액을 전액 환급합니다. 기준금액은 지역·유형별로 다르며, 이 도구는 2026년 10월 이용분부터 적용되는 원래 기준금액을 씁니다(2026년 4~9월 반값 기준금액은 종료).</li>
-<li>시차시간에 타면 기본형 환급률이 30%p 오릅니다(2026년 12월 이용분까지). 정액형이 더 크면 시차시간을 늘려도 최종 환급액은 늘지 않을 수 있습니다.</li>
+<li>기본형(정률) 환급률: 일반 20%, 청소년·청년·2자녀·어르신 30%, 3자녀 이상 50%, 저소득 53.3%. 2027년 1월 1일부터 만 13~18세 청소년 유형이 신설됩니다.</li>
+<li>일반형·플러스형(정액): 기준금액을 넘는 금액을 전액 환급합니다. 기준금액은 지역·유형별로 다르며, 이 도구는 2027년에도 그대로인 원래 기준금액을 씁니다(2026년 4~9월 반값 기준금액은 종료).</li>
+<li>시차시간(04:00~07:00, 09:00~10:00, 16:00~17:00, 19:00~20:00 승차 기준)에 타면 기본형 환급률이 30%p 오릅니다. 2027년 1월 1일부터 아침 시간대가 04:00~07:00로 확대됩니다. 정액형이 더 크면 시차시간을 늘려도 최종 환급액은 늘지 않을 수 있습니다.</li>
 <li>서울의 기후동행카드 30일권은 2026년 9월 말 종료됐고, 지금은 모두의카드에 서울 특화 혜택(청년 유형 만 39세까지 등)을 더한 기후동행패스가 그 자리를 대신합니다.</li>
+<li>경기 동두천시·경남 통영시는 2027년 1월 1일부터 우대지원지역입니다. 비수도권 지역 간 시외·고속버스(2027년 7월 시행 예정)는 아직 계산에 넣지 않았습니다.</li>
 </ul>
 <p>공식 출처: <a href="https://www.molit.go.kr/mtc/USR/WPGE0201/m_37187/DTL.jsp" target="_blank" rel="noopener">국토교통부 대도시권광역교통위원회 모두의카드 안내</a> · <a href="https://www.seoul.go.kr/news/news_report.do?bbsNo=158&amp;nttNo=462949&amp;cntPerPage=10&amp;curPage=1" target="_blank" rel="noopener">서울시 모두의카드(기후동행패스) 보도자료</a></p>
 </div>
@@ -111,8 +112,8 @@ a{color:var(--accent)}footer{color:var(--muted);font-size:13px;margin-top:20px}
 
 <script>
 "use strict";
-// 기준금액 [일반형, 플러스형] — 지역 x 유형그룹(0:일반·청소년, 1:청년·2자녀·어르신, 2:3자녀 이상·저소득)
-// 출처: 국토교통부 대도시권광역교통위원회 모두의카드 안내 (2026-12-24 확인)
+// 기준금액 [일반형, 플러스형] — 지역 x 유형그룹(0:일반, 1:청소년·청년·2자녀·어르신, 2:3자녀 이상·저소득)
+// 출처: 국토교통부 대도시권광역교통위원회 모두의카드 안내 (2026-12-31 개편 반영)
 var THRESHOLDS = {
   capital: [[62000,100000],[55000,90000],[45000,80000]],
   local:   [[55000,95000],[50000,85000],[40000,75000]],
@@ -121,7 +122,7 @@ var THRESHOLDS = {
 };
 var TYPES = {
   general:{rate:0.20, group:0, label:"일반", oldPass:62000},
-  youth13:{rate:0.20, group:0, label:"청소년", oldPass:null},
+  youth13:{rate:0.30, group:1, label:"청소년", oldPass:null},
   young:{rate:0.30, group:1, label:"청년·2자녀·어르신", oldPass:55000},
   three:{rate:0.50, group:2, label:"3자녀 이상", oldPass:null},
   low:{rate:0.533, group:2, label:"저소득", oldPass:null}
